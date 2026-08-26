@@ -54,6 +54,172 @@ def extract_commented_yaml(tex_text: str) -> tuple[str, str]:
     return yaml_text, remaining
 
 
+THEOREM_LIKE_ENVS = (
+    "theorem",
+    "lemma",
+    "proposition",
+    "corollary",
+    "definition",
+    "remark",
+    "example",
+    "conjecture",
+    "claim"
+)
+
+_THEOREM_TITLE_RE = re.compile(
+    r"\\begin\{(" + "|".join(THEOREM_LIKE_ENVS) + r")\}"
+    r"\s*\n?\s*\[([^\]]*)\]\s*"
+)
+
+
+def convert_theorem_titles(latex_text: str) -> str:
+    """Rewrite `\\begin{theorem}[Title]` into a bold lead-in Pandoc keeps.
+
+    Pandoc's LaTeX reader silently drops a `[...]` immediately following
+    `\\begin{env}` for environments it doesn't recognize (it treats it as an
+    optional argument), so amsthm-style named theorems lose their title
+    during conversion unless we move the title into the body text first.
+    """
+    return _THEOREM_TITLE_RE.sub(lambda m: f"\\begin{{{m.group(1)}}}\n\\textbf{{({m.group(2)}).}} ", latex_text)
+
+
+_ALIGNED_RE = re.compile(r"\\(begin|end)\{aligned\}")
+_EQREF_RE = re.compile(
+    r"\[\\\[([^\]]+)\\\]\]\(#[^)]+\)\{reference-type=\"ref\"\s*reference=\"[^\"]+\"\}"
+)
+_BLANK_LINE_BEFORE_END_ALIGN_RE = re.compile(r"\n[ \t]*\n(\s*\\end\{align\})")
+
+
+def restore_align_environments(markdown_text: str) -> str:
+    """Undo Pandoc's `align` -> `aligned` rewrite, and clean up a blank-line
+    artifact Pandoc's writer leaves before some `\\end{align}` closings
+    (typically when the last row has a trailing `& \\text{...}` annotation).
+
+    Our .tex sources always use the numbered `align` environment (relying
+    on MathJax's `tags: "ams"` for automatic equation numbering), but
+    Pandoc's markdown writer renders every AMS alignment environment as an
+    unnumbered `aligned` inside `$$...$$`. Restoring the environment name
+    keeps numbering/`\\label`/`\\eqref` working the way the source intended.
+
+    The blank line matters more than it looks: a blank line inside a
+    `$$\\begin{align}...\\end{align}$$` span ends the markdown paragraph
+    there, so Quarto's own markdown-to-HTML pass mispairs the surrounding
+    `$$` delimiters with the *next* align block's `$$` instead of this
+    one's, silently swallowing everything in between (including its own
+    `$...$` math) into one bogus display-math span.
+    """
+    markdown_text = _ALIGNED_RE.sub(lambda m: f"\\{m.group(1)}{{align}}", markdown_text)
+    markdown_text = _BLANK_LINE_BEFORE_END_ALIGN_RE.sub(r"\n\1", markdown_text)
+    return markdown_text
+
+
+def restore_eqref_links(markdown_text: str) -> str:
+    """Turn Pandoc's crossref link syntax for a bare `\\ref{...}` back into
+    a bare MathJax `\\eqref{...}` call, since we don't wire up Quarto
+    crossrefs for these labels.
+
+    Deliberately NOT wrapped in `\\(...\\)`: this Pandoc/Quarto config
+    doesn't treat `\\(`/`\\)` as inline-math delimiters (they just get
+    unescaped to literal parens), but it *does* auto-recognize a bare
+    `\\eqref{...}`/`\\ref{...}` as math on its own, the same way it
+    auto-recognizes `\\begin{align}` without needing `$$`. Wrapping it in
+    `\\(...\\)` leaves stray literal "(" ")" around the rendered number.
+    """
+    return _EQREF_RE.sub(lambda m: f"\\eqref{{{m.group(1)}}}", markdown_text)
+
+
+_PROOF_LABEL_RE = re.compile(r"(^:::\s+proof\s*\n)\*Proof\.\*\s*", re.MULTILINE)
+
+
+def strip_redundant_proof_label(markdown_text: str) -> str:
+    """Drop the leading `*Proof.*` Pandoc's LaTeX reader bakes into the text
+    of a `\\begin{proof}` div. Quarto's own HTML writer unconditionally adds
+    its own "Proof." `.proof-title` label to any `.proof`-classed div, so
+    leaving Pandoc's copy in produces a visible "Proof. Proof." duplicate."""
+    return _PROOF_LABEL_RE.sub(r"\1", markdown_text)
+
+
+# Environments Quarto's crossref extension natively numbers/styles when
+# given an `{#PREFIX-slug}` div id (https://quarto.org/docs/authoring/
+# cross-references.html#theorems-and-proofs). Anything else (remark, claim,
+# proof, ...) is left as a bare `::: name` div and styled/labeled by our own
+# CSS instead.
+NUMBERED_ENV_PREFIXES = {
+    "theorem": "thm",
+    "lemma": "lem",
+    "proposition": "prp",
+    "corollary": "cor",
+    "conjecture": "cnj",
+    "definition": "def",
+    "example": "exm",
+}
+
+_DIV_OPEN_RE = re.compile(r"^:::\s+([a-zA-Z][a-zA-Z0-9_-]*)\s*$")
+_BOLD_TITLE_RE = re.compile(r"^\*\*\(([^)]+)\)\.\*\*\s*")
+
+
+def _slugify(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return slug or "untitled"
+
+
+def assign_theorem_ids(markdown_text: str) -> str:
+    """Turn `::: theorem` / `::: definition` / ... fenced divs into Quarto's
+    native `::: {#thm-slug}` form so they get automatic "Theorem 1 (Title)"
+    numbering and styling instead of our own hand-rolled label.
+
+    Pulls the bold `**(Title).**` lead-in that `convert_theorem_titles` left
+    in the body (see above) out into a `## Title` heading, which is the
+    syntax Quarto's crossref filter reads the parenthetical name from.
+    """
+    lines = markdown_text.splitlines()
+    trailing_newline = markdown_text.endswith("\n")
+    output: list[str] = []
+    used_ids: dict[str, int] = {}
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        m = _DIV_OPEN_RE.match(line)
+        env = m.group(1) if m else None
+        if env in NUMBERED_ENV_PREFIXES:
+            j = i + 1
+            body = []
+            while j < len(lines) and lines[j].strip() != ":::":
+                body.append(lines[j])
+                j += 1
+            if j == len(lines):
+                # No matching close found on this pass; leave untouched.
+                output.append(line)
+                i += 1
+                continue
+
+            title = None
+            if body and body[0].strip():
+                tm = _BOLD_TITLE_RE.match(body[0])
+                if tm:
+                    title = tm.group(1)
+                    body[0] = _BOLD_TITLE_RE.sub("", body[0], count=1)
+
+            prefix = NUMBERED_ENV_PREFIXES[env]
+            slug_base = f"{prefix}-{_slugify(title) if title else env}"
+            used_ids[slug_base] = used_ids.get(slug_base, 0) + 1
+            div_id = slug_base if used_ids[slug_base] == 1 else f"{slug_base}-{used_ids[slug_base]}"
+
+            output.append(f"::: {{#{div_id}}}")
+            if title:
+                output.append(f"## {title}")
+                output.append("")
+            output.extend(body)
+            output.append(":::")
+            i = j + 1
+            continue
+        output.append(line)
+        i += 1
+
+    result = "\n".join(output)
+    return result + "\n" if trailing_newline and not result.endswith("\n") else result
+
+
 def convert_sidework_blocks(markdown_text: str) -> str:
     """Convert LaTeX sidework environment markers to Quarto margin divs."""
     output_lines: list[str] = []
@@ -94,6 +260,11 @@ def run_pandoc(latex_text: str, pandoc_cmd: list[str]) -> str:
             *pandoc_cmd,
             "--from=latex",
             "--to=markdown+tex_math_dollars+fenced_divs",
+            "--wrap=none",
+            # \section/\subsection/\paragraph map to h1/h2/h4 by default;
+            # shift by one so \section lines up with the site's existing
+            # ## top-level post headings.
+            "--shift-heading-level-by=1",
         ],
         input=latex_text,
         capture_output=True,
@@ -147,8 +318,13 @@ def resolve_pandoc_command(pandoc_bin: str) -> list[str]:
 def render_one(tex_path: Path, pandoc_cmd: list[str], dry_run: bool) -> Path:
     raw_text = tex_path.read_text(encoding="utf-8")
     yaml_text, latex_body = extract_commented_yaml(raw_text)
+    latex_body = convert_theorem_titles(latex_body)
     markdown = run_pandoc(latex_body, pandoc_cmd)
     markdown = convert_sidework_blocks(markdown)
+    markdown = restore_align_environments(markdown)
+    markdown = restore_eqref_links(markdown)
+    markdown = strip_redundant_proof_label(markdown)
+    markdown = assign_theorem_ids(markdown)
 
     sections = []
     if yaml_text:

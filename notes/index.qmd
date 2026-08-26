@@ -1,0 +1,29 @@
+Courses
+
+- Fall 2026, Introduction to Data Science:
+- Fall 2026, Mathematical Modeling with Data:
+
+_____
+
+Readings
+
+- Collection of notes on Stochastic Interpolants / generative modeling with measure tranport: 
+- High Dimensional Probability by Roman Vershynin: 
+- Log Concave Sampling by Sinho Chewi:
+
+_____
+
+Events
+- Summer 2026, IAIFI' Summer School.
+- Summer 2025, Princeton Machine Learning Theory Summer School. 
+- Summer 2025, IAIFI's Summer School.
+- Summer 2025, Beg Rohu Summer School of Physics: Learning with Machines, Physics, and Minds: [[pdf](https://clarkmiyamoto.github.io/begrohu2025/main.pdf)] 
+  [[raw](https://github.com/clarkmiyamoto/begrohu2025)].
+
+_____
+
+Teaching Assistant, New York University
+
+- Spring 2026, PHYS-GA 2033, Machine Learning for Physicists [[pdf](https://clarkmiyamoto.github.io/PHYS-GA-2033-Spring2026/main.pdf)] [[raw](https://github.com/clarkmiyamoto/PHYS-GA-2033-Spring2026)]
+- Fall 2025, PHYS-UA-131, Electromagnetism (Part I)
+- Fall 2024, PHYS-UA 91, Physics 1 For Majors
