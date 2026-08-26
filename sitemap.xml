@@ -1,23 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://clarkmiyamoto.github.io/teaching/index.html</loc>
-    <lastmod>2026-03-27T04:47:42.578Z</lastmod>
+    <loc>https://clarkmiyamoto.github.io/notes/index.html</loc>
+    <lastmod>2026-08-26T05:07:18.919Z</lastmod>
   </url>
   <url>
     <loc>https://clarkmiyamoto.github.io/blog/20250228-replica-trick-tutorial.html</loc>
-    <lastmod>2026-03-27T04:47:42.577Z</lastmod>
-  </url>
-  <url>
-    <loc>https://clarkmiyamoto.github.io/index.html</loc>
-    <lastmod>2026-03-27T04:47:42.578Z</lastmod>
+    <lastmod>2026-08-26T05:07:18.918Z</lastmod>
   </url>
   <url>
     <loc>https://clarkmiyamoto.github.io/blog/index.html</loc>
-    <lastmod>2026-03-27T04:47:42.577Z</lastmod>
+    <lastmod>2026-08-26T05:07:18.918Z</lastmod>
+  </url>
+  <url>
+    <loc>https://clarkmiyamoto.github.io/index.html</loc>
+    <lastmod>2026-08-26T05:07:18.919Z</lastmod>
+  </url>
+  <url>
+    <loc>https://clarkmiyamoto.github.io/teaching/index.html</loc>
+    <lastmod>2026-08-26T05:07:18.919Z</lastmod>
+  </url>
+  <url>
+    <loc>https://clarkmiyamoto.github.io/blog/20260826-stochastic-interpolants.html</loc>
+    <lastmod>2026-08-26T05:07:59.610Z</lastmod>
   </url>
   <url>
     <loc>https://clarkmiyamoto.github.io/blog/20260327-bounds.html</loc>
-    <lastmod>2026-03-27T04:48:16.957Z</lastmod>
+    <lastmod>2026-08-26T05:07:59.258Z</lastmod>
   </url>
 </urlset>
