@@ -56,7 +56,7 @@
     "href": "index.html",
     "title": "Clark Miyamoto",
     "section": "",
-    "text": "Hi, I’m Clark Miyamoto!\nI’m a first year PhD student at New York University’s Center for Data Science, advised by Eric Vanden-Eijnden & Joan Bruna. My research focuses on leveraging generative models for scientific problems, particularly sampling and inverse problems, with a broader interest in computational statistics.\nBefore data science, I studied Physics. I transfered from the Physics PhD at NYU, and did my B.S. at the University of Southern California where I designed superconducting qubits under Eli Levenson-Falk."
+    "text": "Hi, I’m Clark Miyamoto!\nI’m a first year PhD student at New York University’s Center for Data Science, advised by Eric Vanden-Eijnden & Joan Bruna. My research is on measure transport algorithms (e.g. diffusion, optimal transport) for scientific problems, particularly inverse problems and sampling, with a broader interest in computational statistics.\nBefore data science, I studied Physics. I transfered from the Physics PhD at NYU, and did my B.S. at the University of Southern California where I designed superconducting qubits under Eli Levenson-Falk.\nOutside of work, I enjoy surfing, climbing, and taking photos.\n\nSome courses I’m taking right now: Intro to Data Science, Probability & Statistics, Mathematical Modeling using Data, and Intro to Analysis."
   },
   {
     "objectID": "teaching/index.html",
