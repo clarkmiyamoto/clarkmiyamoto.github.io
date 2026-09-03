@@ -6,13 +6,24 @@ format:
 
 Hi, I'm Clark Miyamoto!  
 
-I'm a first year PhD student at New York University's [Center for Data Science](https://cds.nyu.edu/), 
-advised by [Eric Vanden-Eijnden](https://wp.nyu.edu/courantinstituteofmathematicalsciences-eve2/) 
-& [Joan Bruna](https://cims.nyu.edu/~bruna/). My research focuses on leveraging generative models 
-for scientific problems, particularly sampling and inverse problems, with a broader interest in computational statistics.
+I'm a first year PhD student at New York University's [Center for Data Science](https://cds.nyu.edu/),
+advised by [Eric Vanden-Eijnden](https://wp.nyu.edu/courantinstituteofmathematicalsciences-eve2/) &
+[Joan Bruna](https://cims.nyu.edu/~bruna/). My research is on measure transport algorithms
+(e.g. diffusion, optimal transport) for scientific problems, particularly inverse problems and sampling, 
+with a broader interest in computational statistics.
 
 Before data science, I studied Physics. I transfered from the Physics PhD at NYU, and did my B.S. at the 
 University of Southern California where I designed superconducting qubits under [Eli Levenson-Falk](https://dornsife.usc.edu/lfl/). 
+
+Outside of work, I enjoy surfing, climbing, and [taking photos](https://www.instagram.com/clarkmiyamoto/).
+
+____
+
+Some courses I'm taking right now: 
+[Intro to Data Science](https://github.com/clarkmiyamoto/NYU-DS-GA-2003), 
+[Probability & Statistics](https://github.com/clarkmiyamoto/NYU-DS-GA-1002), 
+[Mathematical Modeling using Data](https://github.com/clarkmiyamoto/NYU-MATH-GA-2830-003), 
+and Intro to Analysis. 
 
 
 ```{=html}
