@@ -23,9 +23,34 @@
 
 Inequalities are mysterious yet necessary. Here's a running list of every inequality I've applied in research.
 
-\section{Basics}
+\section{Integral Inequalities}
+Let $f,g : \mathbb R \to \mathbb R$ be integrable functions, and $I \subseteq \mathbb R$.
 
-\textbf{Gr\"onwall's Inequality}
+\textbf{Triangle}
+\begin{align}
+    \left | \int f(x) \, dx \right | \leq \int |f(x)| \, dx
+\end{align}
+with equality when $f \geq 0$ a.e.
+
+
+\textbf{Cauchy-Schwarz} 
+\begin{align}
+    \left(\int_I f(x) \, g(x) \, dx\right)^2 \leq \left( \int_I f(x)^2 \, dx \right) \left( \int_I g(x)^2 \, dx \right)
+\end{align}
+with equality iff $f$ and $g$ are proportional a.e.
+
+\textbf{Minkowski's Inequality} For $p \in [1, \infty)$, and $f,g \in L^p(\mu)$
+\begin{align}
+    \| f + g\|_{L^p} \leq \| f \|_{L^p} + \|g\|_{L^p}
+\end{align}
+
+
+
+
+
+\section{Continuous Time Dynamics}
+
+\textbf{Gr\"onwall's}
 Let $T>0$ and $f: [0,T] \to \mathbb R$ be differentiable. Suppose there is a time-dependent constant $C_t$
 \begin{align}
     f'(t) \leq C_t \, f(t), \qquad \forall t \in [0,T]
