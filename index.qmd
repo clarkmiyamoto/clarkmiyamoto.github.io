@@ -4,8 +4,6 @@ format:
     toc: false
 ---
 
-Hi, I'm Clark Miyamoto!  
-
 I'm a first year PhD student at New York University's [Center for Data Science](https://cds.nyu.edu/),
 advised by [Eric Vanden-Eijnden](https://wp.nyu.edu/courantinstituteofmathematicalsciences-eve2/) &
 [Joan Bruna](https://cims.nyu.edu/~bruna/). My research is on measure transport algorithms
